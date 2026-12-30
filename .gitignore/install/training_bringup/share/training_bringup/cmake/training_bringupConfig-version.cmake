@@ -1,0 +1,1 @@
+/home/duckcaptain/training_ws/build/training_bringup/ament_cmake_core/training_bringupConfig-version.cmake

@@ -1,0 +1,1 @@
+/home/duckcaptain/training_ws/src/training_bringup/launch/sim.launch.py

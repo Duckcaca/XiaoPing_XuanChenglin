@@ -1,0 +1,48 @@
+# A1 控制器配置：gz_ros2_control 在 Gazebo 内启动 controller_manager 时加载本文件
+controller_manager:
+  ros__parameters:
+    update_rate: 100          # 控制周期 10ms
+    use_sim_time: true
+
+    # 三个控制器：关节状态广播（A1/A3 都要）+ 差速底盘（A2）+ 机械臂轨迹（A3）
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+# A2 差速底盘：四个轮关节分左右两组；轮距/轮半径取自 platform.xacro（wheel_y=0.15 → 0.30，wheel_radius=0.07）
+diff_drive_controller:
+  ros__parameters:
+    use_sim_time: true
+    left_wheel_names: ["front_left_wheel_joint", "rear_left_wheel_joint"]
+    right_wheel_names: ["front_right_wheel_joint", "rear_right_wheel_joint"]
+    wheel_separation: 0.30
+    wheel_radius: 0.07
+    publish_rate: 50.0
+    cmd_vel_timeout: 0.5      # 0.5s 无指令自动停车
+    use_stamped_vel: false    # 用 geometry_msgs/Twist，teleop_twist_keyboard 默认消息即可
+    enable_odom_tf: true      # 发布 odom -> base_footprint TF
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.03]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.03]
+
+# A3 机械臂：位置指令轨迹控制，四个关节名与 platform.xacro 一致
+arm_controller:
+  ros__parameters:
+    use_sim_time: true
+    joints:
+      - arm_1_joint
+      - arm_2_joint
+      - arm_3_joint
+      - arm_4_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
