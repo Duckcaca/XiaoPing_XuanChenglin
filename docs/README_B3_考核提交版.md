@@ -1,6 +1,6 @@
 # B3 运动控制 —— Go2 四足机器人：站立、前进、转向、停止；搭载机械臂运放物资块
 
-姓名：`<填写>`　方向：B3 运动控制　仓库：`<填写 Git 链接>`
+姓名：禤承麟　方向：B3 运动控制　仓库：https://github.com/Duckcaca/XiaoPing_XuanChenglin
 
 我用官方的 Go2 仿真工程（`unitree_go2_ros2_jazzy`：CHAMP 步态控制器 + Go2 模型 + Gazebo 世界）完成了 B3.1 和 B3.2：B3.1 用 ROS 2 速度指令让 Go2 站立、前进、转向、停止，并读回机身高度、姿态、关节角；B3.2 给 Go2 装一个单关节机械臂 + 吸盘，开到物资块旁夹起，运到目标区放下。官方五个包的代码一行没改，新增内容是一个 Xacro 文件、世界里加一个物资块模型，以及四个不编译的脚本。
 
@@ -11,6 +11,8 @@
 工作区 `go2_ws`（源码在 `go2_ws/src/unitree_go2_ros2_jazzy`），脚本在 `gripper/`。在本仓库里它们位于 `B3/go2_ws` 和 `B3/gripper`；下文命令按“从零重建”装在家目录的写法给出（`~/go2_ws`、`~/gripper`），在仓库里直接用时把路径换成 `B3/...` 即可，两个 shell 脚本会自动找 `../go2_ws`。新终端默认已 source（`.bashrc` 里有 `source ~/go2_ws/install/setup.bash`）。
 
 ### 1. 构建
+全新机器先装依赖（只做一次）：`sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-robot-localization ros-jazzy-teleop-twist-keyboard ros-jazzy-xacro`
+
 
 ```bash
 cd ~/go2_ws && colcon build --symlink-install     # 约 1 分钟，5 个包 Done、Failed 为空

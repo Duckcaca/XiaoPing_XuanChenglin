@@ -1,6 +1,6 @@
 # training_ws — 算法组考核 A 部分实现
 
-姓名：`<填写>`　方向：B3 运动控制　仓库：`<填写 Git 链接>`
+姓名：禤承麟　方向：B3 运动控制　仓库：https://github.com/Duckcaca/XiaoPing_XuanChenglin
 
 我在官方发放的 `training_ws` 里新增了一个 `training_control` 功能包，用 ros2_control 把机器人的四个轮子、四个机械臂关节接进控制器，完成了 A1–A4：一键启动仿真、键盘遥控底盘、机械臂轨迹运动、用吸盘吸起物资块。官方的三个包我一行都没改，所有新增内容都在 `training_control` 里。
 

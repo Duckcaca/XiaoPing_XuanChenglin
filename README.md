@@ -18,6 +18,7 @@
 ### B3 快速开始
 
 ```bash
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control ros-jazzy-ros2-controllers ros-jazzy-robot-localization ros-jazzy-teleop-twist-keyboard ros-jazzy-xacro   # 全新机器只做一次
 cd B3/go2_ws && colcon build --symlink-install     # 只做一次，约 1 分钟
 bash B3/gripper/b3_启动.sh 1                       # B3.1 纯 Go2；参数 2 = 带机械臂
 python3 B3/gripper/b3_1_motion_demo.py              # 另一个终端：站立 → 前进 → 转向 → 停止
