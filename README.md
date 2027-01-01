@@ -1,7 +1,33 @@
 ###以下为整理后考核提交的内容
 # training_ws — 算法组考核 A 部分实现
 
-姓名：禤承麟　方向：B3 运动控制　仓库：`<填写 Git 链接>`
+<!-- B3:START -->
+> 本仓库包含两部分：**A 部分**在根目录（`src/`，即 training_ws），**B3 部分**在 `B3/`（Go2 四足机器人站立/前进/转向/停止 + 搭载机械臂夹取、搬运、放下物资块）。两部分各自独立构建，环境相同：Ubuntu 24.04 + ROS 2 Jazzy + Gazebo Harmonic。
+
+## 仓库结构
+
+| 目录 | 内容 | 文档 |
+| --- | --- | --- |
+| `src/` | A 部分：`training_control` + 官方三个包 | 本文以下各节 |
+| `B3/go2_ws/src/` | B3 部分：官方 `unitree_go2_ros2_jazzy` 五个包 + 带臂 Xacro + 加了物资块的世界 | [docs/README_B3_考核提交版.md](docs/README_B3_考核提交版.md) |
+| `B3/gripper/` | B3 脚本：启动、演示、夹具、诊断 | 同上 |
+| `docs/` | 两部分的提交版说明、B3 从零重建步骤 | — |
+| `演示截图和视频/` | 演示素材 | — |
+| `LICENSE`、`NOTICE` | 官方 training_ws 的许可声明（A 部分）；B3 所用的 unitree_go2_ros2_jazzy 为 BSD-3-Clause | — |
+
+### B3 快速开始
+
+```bash
+cd B3/go2_ws && colcon build --symlink-install     # 只做一次，约 1 分钟
+bash B3/gripper/b3_启动.sh 1                       # B3.1 纯 Go2；参数 2 = 带机械臂
+python3 B3/gripper/b3_1_motion_demo.py              # 另一个终端：站立 → 前进 → 转向 → 停止
+```
+
+B3.2（夹取 → 搬运 → 放下）的完整流程、原理和排错见 [docs/README_B3_考核提交版.md](docs/README_B3_考核提交版.md)。`B3/` 里有 `COLCON_IGNORE`，在根目录 `colcon build` 不会把 Go2 的包混进 A 部分的工作区。
+
+<!-- B3:END -->
+
+姓名：禤承麟　方向：B3 运动控制　仓库：https://github.com/Duckcaca/XiaoPing_XuanChenglin
 
 我在官方发放的 `training_ws` 里新增了一个 `training_control` 功能包，用 ros2_control 把机器人的四个轮子、四个机械臂关节接进控制器，完成了 A1–A4：一键启动仿真、键盘遥控底盘、机械臂轨迹运动、用吸盘吸起物资块。官方的三个包我一行都没改，所有新增内容都在 `training_control` 里。
 

@@ -1,7 +1,0 @@
-setup.py
-training_sim/__init__.py
-training_sim/field.py
-training_sim.egg-info/PKG-INFO
-training_sim.egg-info/SOURCES.txt
-training_sim.egg-info/dependency_links.txt
-training_sim.egg-info/top_level.txt

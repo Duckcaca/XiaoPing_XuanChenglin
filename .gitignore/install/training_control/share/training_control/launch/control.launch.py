@@ -1,1 +1,0 @@
-/home/duckcaptain/training_ws/src/training_control/launch/control.launch.py

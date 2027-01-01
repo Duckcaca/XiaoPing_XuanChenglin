@@ -1,1 +1,0 @@
-/home/duckcaptain/training_ws/build/training_description/ament_cmake_core/training_descriptionConfig.cmake

@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<!-- Go2 + 机械臂吸盘夹具（B3.2 用）。B3.1 纯狗请直接用官方 unitree_go2_robot.xacro。
+     启动：
+       ros2 launch unitree_go2_sim unitree_go2_launch.py \
+         unitree_go2_description_path:=$(ros2 pkg prefix unitree_go2_description)/share/unitree_go2_description/urdf/unitree_go2_robot_arm.xacro
+     本文件 = 官方 unitree_go2_robot.xacro（原样 include）+ 下面的机械臂块；官方文件本身未改。 -->
+<robot name="go2"
+    xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:include filename="$(find unitree_go2_description)/urdf/unitree_go2_robot.xacro"/>
+
+    <!-- ==================== 机械臂吸盘夹具（B3.2） ====================
+         安装位：底盘前上部（trunk x=0.30，紧贴前端面 camera_link x=0.326）
+         arm_joint 角度（弧度）：0 = 臂水平前伸；-1.5708 = 竖直向上（回正/平衡位，箱坐在吸盘上）
+                                约 +1.0 = 前下方压向箱顶（由 arm_action_node.py 下发）
+         控制：gz JointPositionController，话题 /gripper/cmd_pos (gz.msgs.Double)
+         吸附：gz DetachableJoint（也在本文件末尾），话题 /gripper/attach、/gripper/detach
+         调参：安装位不对改 arm_mount_joint 的 xyz；下压角不对改节点里的 DOWN_DEG -->
+    <joint name="arm_mount_joint" type="fixed">
+        <parent link="trunk"/>
+        <child link="arm_base_link"/>
+        <origin rpy="0 0 0" xyz="0.30 0 0.06"/>
+    </joint>
+
+    <link name="arm_base_link">
+        <inertial>
+            <mass value="0.001"/>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+        </inertial>
+        <visual>
+            <origin rpy="0 0 0" xyz="0 0 0"/>
+            <geometry>
+                <box size="0.08 0.08 0.02"/>
+            </geometry>
+            <material name="arm_grey">
+                <color rgba="0.5 0.5 0.55 1"/>
+            </material>
+        </visual>
+    </link>
+
+    <joint name="arm_joint" type="revolute">
+        <parent link="arm_base_link"/>
+        <child link="arm_link"/>
+        <origin rpy="0 0 0" xyz="0 0 0.02"/>
+        <axis xyz="0 1 0"/>
+        <limit lower="-2.0944" upper="1.6581" effort="30" velocity="2"/>
+        <dynamics damping="0.1"/>
+    </joint>
+
+    <link name="arm_link">
+        <inertial>
+            <mass value="0.05"/>
+            <origin rpy="0 0 0" xyz="0.16 0 0"/>
+            <inertia ixx="0.00043" ixy="0" ixz="0" iyy="0.00043" iyz="0" izz="1e-5"/>
+        </inertial>
+        <!-- 臂杆 -->
+        <visual>
+            <origin rpy="0 0 0" xyz="0.16 0 0"/>
+            <geometry>
+                <box size="0.32 0.03 0.03"/>
+            </geometry>
+            <material name="arm_yellow">
+                <color rgba="0.9 0.75 0.1 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin rpy="0 0 0" xyz="0.16 0 0"/>
+            <geometry>
+                <box size="0.32 0.03 0.03"/>
+            </geometry>
+        </collision>
+        <!-- 吸盘：圆柱轴沿臂方向(+x)，装在臂末端 -->
+        <visual>
+            <origin rpy="0 1.5708 0" xyz="0.34 0 0"/>
+            <geometry>
+                <cylinder radius="0.05" length="0.04"/>
+            </geometry>
+            <material name="cup_red">
+                <color rgba="0.9 0.1 0.1 1"/>
+            </material>
+        </visual>
+        <collision>
+            <origin rpy="0 1.5708 0" xyz="0.34 0 0"/>
+            <geometry>
+                <cylinder radius="0.05" length="0.04"/>
+            </geometry>
+        </collision>
+    </link>
+    <!-- ==================== 机械臂夹具结束 ==================== -->
+
+  <!-- ==================== 机械臂的 Gazebo 插件（B3.2） ====================
+       臂关节位置控制：话题 /gripper/cmd_pos (gz.msgs.Double，弧度)
+       -1.5708 = 竖直向上(回正)；约 +1.0 = 前下压向箱顶 -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>arm_joint</joint_name>
+      <position_gain>10</position_gain>
+      <initial_position>-1.5708</initial_position>
+      <topic>/gripper/cmd_pos</topic>
+    </plugin>
+  </gazebo>
+
+  <!-- 吸盘：DetachableJoint，parent=arm_link（吸盘是 arm_link 末端的一部分），child=世界里的 cargo_box
+       注意：消息类型是 gz.msgs.Empty（不是 Msgs）。插件上电即把两者焊上，须由节点上电先发一次 detach
+       手动命令：gz topic -t /gripper/attach -m gz.msgs.Empty -p ''（吸），/gripper/detach 同理（放） -->
+  <gazebo>
+    <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+      <parent_link>arm_link</parent_link>
+      <child_model>cargo_box</child_model>
+      <child_link>link</child_link>
+      <detachable>true</detachable>
+      <attach_topic>/gripper/attach</attach_topic>
+      <detach_topic>/gripper/detach</detach_topic>
+    </plugin>
+  </gazebo>
+  <!-- ==================== 机械臂夹具结束 ==================== -->
+</robot>
